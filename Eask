@@ -8,15 +8,15 @@
 ;; tests would hit real prompts and block reading stdin.
 (setq load-no-native t)
 
-(package "pr-review"
+(package "reviewnator"
          "0.1.0"
          "Review pull requests of a code host in Magit")
 
 (keywords "vc" "tools")
 
-(package-file "pr-review.el")
+(package-file "reviewnator.el")
 
-(files "pr-review*.el")
+(files "reviewnator*.el")
 
 (source 'gnu)
 (source 'melpa)
