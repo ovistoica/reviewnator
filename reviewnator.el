@@ -1,4 +1,4 @@
-;;; reviewnator.el --- Review pull requests of a code host in Magit -*- lexical-binding: t; -*-
+;;; reviewnator.el --- Review pull requests from agents and peers in a git worktree -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2026 Ovi Stoica
 
@@ -6,17 +6,38 @@
 ;; Version: 0.1.0
 ;; Package-Requires: ((emacs "29.1") (magit "4.0.0") (transient "0.7.0"))
 ;; Keywords: vc, tools
-;; URL: https://github.com/ovistoica/emacs/tree/main/packages/reviewnator
+;; URL: https://github.com/ovistoica/reviewnator
+;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;; This file is not part of GNU Emacs.
 
+;; This program is free software: you can redistribute it and/or modify
+;; it under the terms of the GNU General Public License as published by
+;; the Free Software Foundation, either version 3 of the License, or
+;; (at your option) any later version.
+
+;; This program is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+
+;; You should have received a copy of the GNU General Public License
+;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 ;;; Commentary:
 
-;; Review a pull request of a code host in Magit.  `reviewnator-open' reads the link
-;; of a pull request, fetches it into private refs of the local clone, and
-;; opens a review worktree next to the clone in which every change of the
-;; pull request is unstaged.  The reviewer stages hunks to mark them as
-;; reviewed.  No branch and no remote-tracking ref of the clone moves.
+;; Review a pull request on Bitbucket Cloud or GitHub in a local git
+;; worktree, with Magit.  `reviewnator-open' reads the link of a pull
+;; request, fetches it into private refs of the local clone, and opens a
+;; review worktree next to the clone in which every change of the pull
+;; request is unstaged.  The reviewer stages hunks to mark them as
+;; reviewed, and explores the code with LSP as in any checkout.  No
+;; branch and no remote-tracking ref of the clone moves.
+;;
+;; The reviewer writes review notes.  In an agent review, the notes go
+;; as one batch to the ECA chat of the agent that wrote the pull
+;; request.  In a peer review, they are posted to the code host as
+;; comments, and the reviewer gives a verdict there.
 
 ;;; Code:
 

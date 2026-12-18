@@ -10,7 +10,11 @@
 
 (package "reviewnator"
          "0.1.0"
-         "Review pull requests of a code host in Magit")
+         "Review pull requests from agents and peers in a git worktree")
+
+(website-url "https://github.com/ovistoica/reviewnator")
+(author "Ovi Stoica" "ovidiu.stoica1094@gmail.com")
+(license "GPL-3.0-or-later")
 
 (keywords "vc" "tools")
 

@@ -1,0 +1,39 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        emacs-version: ['29.4', '30.1', snapshot]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jcs090218/setup-emacs@master
+        with:
+          version: ${{ matrix.emacs-version }}
+
+      - uses: emacs-eask/setup-eask@master
+        with:
+          version: snapshot
+
+      - name: Install dependencies
+        run: eask install-deps --dev
+
+      - name: Compile
+        run: eask compile
+
+      - name: Checkdoc
+        run: eask lint checkdoc
+
+      - name: Package-lint
+        run: eask lint package
+
+      - name: Tests
+        run: eask test buttercup

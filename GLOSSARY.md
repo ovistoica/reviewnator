@@ -1,6 +1,6 @@
-# Emacs configuration
+# Reviewnator
 
-A personal Emacs configuration. This glossary holds the words for the features built in this repo that have their own concepts.
+An Emacs package for reviewing pull requests in a local git worktree: pull requests that an agent wrote, and pull requests of peers. This glossary holds its words.
 
 ## Language
 
