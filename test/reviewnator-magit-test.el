@@ -1083,6 +1083,13 @@ Return its chunk sections."
     (with-current-buffer buffer
       (split-string (buffer-string) "\n" t))))
 
+(defun reviewnator-magit-test-assume-difft ()
+  "Skip the current spec unless git is new enough and difft is installed.
+An `assume' in `before-each' does not stop buttercup from running the
+spec body, so each spec that needs difft calls this first."
+  (assume (reviewnator-fixture-git-ok-p) "git is older than 2.43")
+  (assume (executable-find "difft") "difft is not installed"))
+
 (describe "Difftastic in the review sections"
   :var (fixture worktree rendering lazy)
   (before-each
@@ -1109,6 +1116,7 @@ Return its chunk sections."
     (when fixture (reviewnator-fixture-delete fixture)))
 
   (it "renders a file switched with C-c C-d as difftastic, and the others stock"
+    (reviewnator-magit-test-assume-difft)
     (reviewnator-fixture-with-environment
       (reviewnator-status-fixture-show worktree)
       (expect (reviewnator-magit-test-chunks 'unstaged "edited.txt") :not :to-be-truthy)
@@ -1123,6 +1131,7 @@ Return its chunk sections."
               :to-match "^new file +new-file\\.txt$")))
 
   (it "renders every file with difftastic after C-u C-c C-d"
+    (reviewnator-magit-test-assume-difft)
     (reviewnator-fixture-with-environment
       (reviewnator-status-fixture-show worktree)
       (reviewnator-status-fixture-goto
@@ -1134,6 +1143,7 @@ Return its chunk sections."
       (expect (length (reviewnator-magit-test-chunks 'unstaged "edited.txt")) :to-equal 3)))
 
   (it "stages a difftastic chunk of a plain modified file with s"
+    (reviewnator-magit-test-assume-difft)
     (reviewnator-fixture-with-environment
       (reviewnator-status-fixture-show worktree)
       (reviewnator-status-fixture-goto
@@ -1147,6 +1157,7 @@ Return its chunk sections."
       (expect (length (reviewnator-magit-test-chunks 'staged "edited.txt")) :to-equal 1)))
 
   (it "stages only the selected rows of a difftastic chunk"
+    (reviewnator-magit-test-assume-difft)
     (reviewnator-fixture-with-environment
       (reviewnator-fixture-change-line (expand-file-name "edited.txt" worktree)
                                      "edited" 7 "ALSO CHANGED")
@@ -1159,6 +1170,7 @@ Return its chunk sections."
         (expect staged :not :to-match "line 5"))))
 
   (it "stages a difftastic chunk of a renamed file, rename included"
+    (reviewnator-magit-test-assume-difft)
     (reviewnator-fixture-with-environment
       (reviewnator-status-fixture-show worktree)
       (reviewnator-status-fixture-goto
@@ -1170,6 +1182,7 @@ Return its chunk sections."
               :not :to-match "renamed")))
 
   (it "stages a renamed file with both of its paths from its difftastic heading"
+    (reviewnator-magit-test-assume-difft)
     (reviewnator-fixture-with-environment
       (reviewnator-status-fixture-show worktree)
       (reviewnator-magit-test-difftastic 'unstaged "renamed-new.txt")
@@ -1182,6 +1195,7 @@ Return its chunk sections."
               :not :to-match "renamed")))
 
   (it "writes a difftastic-chunk note with . on a chunk"
+    (reviewnator-magit-test-assume-difft)
     (reviewnator-fixture-with-environment
       (reviewnator-status-fixture-show worktree)
       (reviewnator-status-fixture-goto
@@ -1198,6 +1212,7 @@ Return its chunk sections."
         (expect (plist-get note :code) :to-match "\\`edited line 27\n"))))
 
   (it "writes a difftastic-region note on the selected rows, old side for removed rows"
+    (reviewnator-magit-test-assume-difft)
     ;; Inline display: in a side-by-side display the parser of difftastic.el
     ;; gives the empty right half of a removed row the number of the row
     ;; above (see the pending test below).
@@ -1229,6 +1244,7 @@ Return its chunk sections."
                 :to-equal "edited line 40\n"))))
 
   (it "writes a note on the whole file from a difftastic heading of a renamed file"
+    (reviewnator-magit-test-assume-difft)
     (reviewnator-fixture-with-environment
       (reviewnator-status-fixture-show worktree)
       (reviewnator-magit-test-difftastic 'unstaged "renamed-new.txt")
@@ -1242,6 +1258,7 @@ Return its chunk sections."
                                   :lines nil :code nil))))
 
   (it "gives C-c r i the file and first new line of a difftastic chunk, to review or reviewed"
+    (reviewnator-magit-test-assume-difft)
     (reviewnator-fixture-with-environment
       (reviewnator-status-fixture-show worktree)
       (reviewnator-status-fixture-goto
@@ -1332,6 +1349,7 @@ Return its chunk sections."
               :to-match "\\`Note on edited\\.txt:old 40\n")))
 
   (it "renders stock diffs and logs one line when a magit-difftastic internal changed"
+    (reviewnator-magit-test-assume-difft)
     (reviewnator-fixture-with-environment
       (cl-letf (((symbol-function 'magit-difftastic--first-chunk) (lambda () nil)))
         (when (get-buffer reviewnator-git-log-buffer)
